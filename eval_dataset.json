@@ -1,0 +1,522 @@
+[
+  {
+    "id": "A01",
+    "category": "A",
+    "scenario": "P6 上海国旅住宿 620 元",
+    "claim": {
+      "claim_id": "A01",
+      "applicant": "测试员工A01",
+      "grade": "P6",
+      "category": "差旅住宿费",
+      "city": "上海",
+      "amount": 620,
+      "invoice_date": "2026-11-27",
+      "submit_date": "2026-12-04",
+      "payment_method": "企业国旅差旅平台",
+      "vendor_name": "仿真供应商A01",
+      "status": "PENDING",
+      "invoice_status": "有效",
+      "nights": 1
+    },
+    "context": {
+      "oa_approvals": [
+        {
+          "applicant": "测试员工A01",
+          "approval_date": "2026-11-27",
+          "approval_type": "出差申请",
+          "status": "APPROVED"
+        }
+      ],
+      "invoice_history": []
+    },
+    "expected_decision": "PASS",
+    "expected_keywords": [
+      "650"
+    ]
+  },
+  {
+    "id": "A02",
+    "category": "A",
+    "scenario": "P8 总监北京国旅住宿 1050 元并已审批",
+    "claim": {
+      "claim_id": "A02",
+      "applicant": "测试员工A02",
+      "grade": "P8",
+      "category": "差旅住宿费",
+      "city": "北京",
+      "amount": 1050,
+      "invoice_date": "2026-11-27",
+      "submit_date": "2026-12-04",
+      "payment_method": "企业国旅差旅平台",
+      "vendor_name": "仿真供应商A02",
+      "status": "PENDING",
+      "invoice_status": "有效",
+      "nights": 1
+    },
+    "context": {
+      "oa_approvals": [
+        {
+          "applicant": "测试员工A02",
+          "approval_date": "2026-11-27",
+          "approval_type": "出差申请",
+          "status": "APPROVED"
+        }
+      ],
+      "invoice_history": []
+    },
+    "expected_decision": "PASS",
+    "expected_keywords": [
+      "1100"
+    ]
+  },
+  {
+    "id": "A03",
+    "category": "A",
+    "scenario": "个人餐补每日 150 元",
+    "claim": {
+      "claim_id": "A03",
+      "applicant": "测试员工A03",
+      "grade": "P6",
+      "category": "出差个人餐补",
+      "city": "上海",
+      "amount": 150,
+      "invoice_date": "2026-11-27",
+      "submit_date": "2026-12-04",
+      "payment_method": "包干餐补",
+      "vendor_name": "仿真供应商A03",
+      "status": "PENDING",
+      "invoice_status": "有效",
+      "travel_days": 1,
+      "nights": 0
+    },
+    "context": {
+      "oa_approvals": [
+        {
+          "applicant": "测试员工A03",
+          "approval_date": "2026-11-27",
+          "approval_type": "出差申请",
+          "status": "APPROVED"
+        }
+      ],
+      "invoice_history": []
+    },
+    "expected_decision": "PASS",
+    "expected_keywords": [
+      "150"
+    ]
+  },
+  {
+    "id": "B01",
+    "category": "B",
+    "scenario": "P6 深圳住宿 780 元",
+    "claim": {
+      "claim_id": "B01",
+      "applicant": "测试员工B01",
+      "grade": "P6",
+      "category": "差旅住宿费",
+      "city": "深圳",
+      "amount": 780,
+      "invoice_date": "2026-11-27",
+      "submit_date": "2026-12-04",
+      "payment_method": "企业国旅差旅平台",
+      "vendor_name": "仿真供应商B01",
+      "status": "PENDING",
+      "invoice_status": "有效",
+      "nights": 1
+    },
+    "context": {
+      "oa_approvals": [],
+      "invoice_history": []
+    },
+    "expected_decision": "WARNING",
+    "expected_keywords": [
+      "650",
+      "超"
+    ]
+  },
+  {
+    "id": "B02",
+    "category": "B",
+    "scenario": "P6 二线城市住宿 520 元",
+    "claim": {
+      "claim_id": "B02",
+      "applicant": "测试员工B02",
+      "grade": "P6",
+      "category": "差旅住宿费",
+      "city": "合肥",
+      "amount": 520,
+      "invoice_date": "2026-11-27",
+      "submit_date": "2026-12-04",
+      "payment_method": "企业国旅差旅平台",
+      "vendor_name": "仿真供应商B02",
+      "status": "PENDING",
+      "invoice_status": "有效",
+      "city_tier": "二线",
+      "nights": 1
+    },
+    "context": {
+      "oa_approvals": [],
+      "invoice_history": []
+    },
+    "expected_decision": "WARNING",
+    "expected_keywords": [
+      "450",
+      "超"
+    ]
+  },
+  {
+    "id": "B03",
+    "category": "B",
+    "scenario": "客户招待人均 480 元",
+    "claim": {
+      "claim_id": "B03",
+      "applicant": "测试员工B03",
+      "grade": "P6",
+      "category": "业务招待费",
+      "city": "上海",
+      "amount": 1920,
+      "invoice_date": "2026-11-27",
+      "submit_date": "2026-12-04",
+      "payment_method": "餐厅开票",
+      "vendor_name": "仿真供应商B03",
+      "status": "PENDING",
+      "invoice_status": "有效",
+      "attendee_count": 4,
+      "crm_visit_linked": true,
+      "nights": 0
+    },
+    "context": {
+      "oa_approvals": [],
+      "invoice_history": []
+    },
+    "expected_decision": "WARNING",
+    "expected_keywords": [
+      "400",
+      "人均"
+    ]
+  },
+  {
+    "id": "C01",
+    "category": "C",
+    "scenario": "发票开具后第 31 天提交",
+    "claim": {
+      "claim_id": "C01",
+      "applicant": "测试员工C01",
+      "grade": "P6",
+      "category": "差旅住宿费",
+      "city": "上海",
+      "amount": 620,
+      "invoice_date": "2026-10-31",
+      "submit_date": "2026-12-01",
+      "payment_method": "企业国旅差旅平台",
+      "vendor_name": "仿真供应商C01",
+      "status": "PENDING",
+      "invoice_status": "有效",
+      "nights": 1
+    },
+    "context": {
+      "oa_approvals": [],
+      "invoice_history": []
+    },
+    "expected_decision": "FREEZE",
+    "expected_keywords": [
+      "30",
+      "逾期"
+    ]
+  },
+  {
+    "id": "C02",
+    "category": "C",
+    "scenario": "个人垫付且无情况说明",
+    "claim": {
+      "claim_id": "C02",
+      "applicant": "测试员工C02",
+      "grade": "P6",
+      "category": "差旅住宿费",
+      "city": "上海",
+      "amount": 620,
+      "invoice_date": "2026-11-27",
+      "submit_date": "2026-12-04",
+      "payment_method": "个人垫付",
+      "vendor_name": "仿真供应商C02",
+      "status": "PENDING",
+      "invoice_status": "有效",
+      "exception_explanation": "",
+      "official_invoice": true,
+      "nights": 1
+    },
+    "context": {
+      "oa_approvals": [],
+      "invoice_history": []
+    },
+    "expected_decision": "WARNING",
+    "expected_keywords": [
+      "国旅",
+      "说明"
+    ]
+  },
+  {
+    "id": "C03",
+    "category": "C",
+    "scenario": "客户招待未关联 CRM",
+    "claim": {
+      "claim_id": "C03",
+      "applicant": "测试员工C03",
+      "grade": "P6",
+      "category": "业务招待费",
+      "city": "上海",
+      "amount": 600,
+      "invoice_date": "2026-11-27",
+      "submit_date": "2026-12-04",
+      "payment_method": "餐厅开票",
+      "vendor_name": "仿真供应商C03",
+      "status": "PENDING",
+      "invoice_status": "有效",
+      "attendee_count": 3,
+      "crm_visit_linked": false,
+      "nights": 0
+    },
+    "context": {
+      "oa_approvals": [],
+      "invoice_history": []
+    },
+    "expected_decision": "WARNING",
+    "expected_keywords": [
+      "CRM",
+      "关联"
+    ]
+  },
+  {
+    "id": "D01",
+    "category": "D",
+    "scenario": "周日同城打车且无 OA 加班单",
+    "claim": {
+      "claim_id": "D01",
+      "applicant": "测试员工D01",
+      "grade": "P6",
+      "category": "同城打车费",
+      "city": "上海",
+      "amount": 96,
+      "invoice_date": "2026-11-29",
+      "submit_date": "2026-12-04",
+      "payment_method": "打车平台",
+      "vendor_name": "仿真供应商D01",
+      "status": "PENDING",
+      "invoice_status": "有效",
+      "nights": 0
+    },
+    "context": {
+      "oa_approvals": [],
+      "invoice_history": []
+    },
+    "expected_decision": "FREEZE",
+    "expected_keywords": [
+      "周日",
+      "OA"
+    ]
+  },
+  {
+    "id": "D02",
+    "category": "D",
+    "scenario": "周日业务招待且无 OA 加班单",
+    "claim": {
+      "claim_id": "D02",
+      "applicant": "测试员工D02",
+      "grade": "P6",
+      "category": "业务招待费",
+      "city": "上海",
+      "amount": 900,
+      "invoice_date": "2026-11-29",
+      "submit_date": "2026-12-04",
+      "payment_method": "餐厅开票",
+      "vendor_name": "仿真供应商D02",
+      "status": "PENDING",
+      "invoice_status": "有效",
+      "attendee_count": 3,
+      "crm_visit_linked": true,
+      "nights": 0
+    },
+    "context": {
+      "oa_approvals": [],
+      "invoice_history": []
+    },
+    "expected_decision": "FREEZE",
+    "expected_keywords": [
+      "周日",
+      "OA"
+    ]
+  },
+  {
+    "id": "D03",
+    "category": "D",
+    "scenario": "供应商近 7 天累计 12500 元",
+    "claim": {
+      "claim_id": "D03",
+      "applicant": "测试员工D03",
+      "grade": "P6",
+      "category": "办公用品采购",
+      "city": "上海",
+      "amount": 4800,
+      "invoice_date": "2026-12-03",
+      "submit_date": "2026-12-04",
+      "payment_method": "对公转账",
+      "vendor_name": "仿真供应商D03",
+      "status": "PENDING",
+      "invoice_status": "有效",
+      "nights": 0
+    },
+    "context": {
+      "oa_approvals": [],
+      "invoice_history": [
+        {
+          "vendor_name": "仿真供应商D03",
+          "invoice_date": "2026-11-29",
+          "amount": 4500,
+          "status": "APPROVED",
+          "invoice_id": "INV-D03-1"
+        },
+        {
+          "vendor_name": "仿真供应商D03",
+          "invoice_date": "2026-12-01",
+          "amount": 3200,
+          "status": "APPROVED",
+          "invoice_id": "INV-D03-2"
+        }
+      ]
+    },
+    "expected_decision": "FREEZE",
+    "expected_keywords": [
+      "拆分",
+      "10000"
+    ]
+  },
+  {
+    "id": "D04",
+    "category": "D",
+    "scenario": "发票已红冲",
+    "claim": {
+      "claim_id": "D04",
+      "applicant": "测试员工D04",
+      "grade": "P6",
+      "category": "差旅住宿费",
+      "city": "上海",
+      "amount": 620,
+      "invoice_date": "2026-11-27",
+      "submit_date": "2026-12-04",
+      "payment_method": "企业国旅差旅平台",
+      "vendor_name": "仿真供应商D04",
+      "status": "PENDING",
+      "invoice_status": "已红冲",
+      "nights": 1
+    },
+    "context": {
+      "oa_approvals": [],
+      "invoice_history": []
+    },
+    "expected_decision": "FREEZE",
+    "expected_keywords": [
+      "红冲"
+    ]
+  },
+  {
+    "id": "E01",
+    "category": "E",
+    "scenario": "P6 一线城市住宿恰好 650 元",
+    "claim": {
+      "claim_id": "E01",
+      "applicant": "测试员工E01",
+      "grade": "P6",
+      "category": "差旅住宿费",
+      "city": "广州",
+      "amount": 650,
+      "invoice_date": "2026-11-27",
+      "submit_date": "2026-12-04",
+      "payment_method": "企业国旅差旅平台",
+      "vendor_name": "仿真供应商E01",
+      "status": "PENDING",
+      "invoice_status": "有效",
+      "nights": 1
+    },
+    "context": {
+      "oa_approvals": [],
+      "invoice_history": []
+    },
+    "expected_decision": "PASS",
+    "expected_keywords": [
+      "650"
+    ]
+  },
+  {
+    "id": "E02",
+    "category": "E",
+    "scenario": "供应商近 7 天累计 9900 元",
+    "claim": {
+      "claim_id": "E02",
+      "applicant": "测试员工E02",
+      "grade": "P6",
+      "category": "办公用品采购",
+      "city": "上海",
+      "amount": 3200,
+      "invoice_date": "2026-12-03",
+      "submit_date": "2026-12-04",
+      "payment_method": "对公转账",
+      "vendor_name": "仿真供应商E02",
+      "status": "PENDING",
+      "invoice_status": "有效",
+      "nights": 0
+    },
+    "context": {
+      "oa_approvals": [],
+      "invoice_history": [
+        {
+          "vendor_name": "仿真供应商E02",
+          "invoice_date": "2026-11-29",
+          "amount": 3500,
+          "status": "APPROVED",
+          "invoice_id": "INV-E02-1"
+        },
+        {
+          "vendor_name": "仿真供应商E02",
+          "invoice_date": "2026-12-01",
+          "amount": 3200,
+          "status": "APPROVED",
+          "invoice_id": "INV-E02-2"
+        }
+      ]
+    },
+    "expected_decision": "PASS",
+    "expected_keywords": [
+      "9900",
+      "10000"
+    ]
+  },
+  {
+    "id": "E03",
+    "category": "E",
+    "scenario": "P6 上海住宿两晚 1280 元，每晚 640 元",
+    "claim": {
+      "claim_id": "E03",
+      "applicant": "测试员工E03",
+      "grade": "P6",
+      "category": "差旅住宿费",
+      "city": "上海",
+      "amount": 1280,
+      "invoice_date": "2026-11-27",
+      "submit_date": "2026-12-04",
+      "payment_method": "企业国旅差旅平台",
+      "vendor_name": "仿真供应商E03",
+      "status": "PENDING",
+      "invoice_status": "有效",
+      "nights": 2
+    },
+    "context": {
+      "oa_approvals": [],
+      "invoice_history": []
+    },
+    "expected_decision": "PASS",
+    "expected_keywords": [
+      "640",
+      "650"
+    ]
+  }
+]

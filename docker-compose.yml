@@ -1,0 +1,16 @@
+services:
+  audit:
+    build: .
+    init: true
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      ERP_DB_PATH: /data/enterprise_erp.db
+    ports:
+      - "127.0.0.1:${ERP_PORT:-8501}:8501"
+    volumes:
+      - "${ERP_DATA_MOUNT:-erp-data}:/data"
+
+volumes:
+  erp-data:
