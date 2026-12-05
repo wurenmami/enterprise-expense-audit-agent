@@ -25,7 +25,7 @@ EVAL_POLICY = """
 周末或已配置节假日必须核验当日 OA 审批，缺失则请求冻结。工作日缺 OA 不单独冻结。
 多条红线可同时命中，理由覆盖预期的核心规则即可。
 审查供应商累计金额时，以本单开票日及此前六天为窗口，
-传入本单开票日及金额，供应商工具按窗口汇总并计算含本单累计，严格超过 10000 元才冻结。
+传入本单编号，供应商工具从仿真单据取得开票日及金额，按窗口汇总并计算含本单累计，严格超过 10000 元才冻结。
 符合适用规则时输出 PASS。最终答复遵从系统约定的四键 JSON，
 reason 写明核对的阈值、事实与结论。
 FREEZE 通过有效工具请求或确定性红线生成待审批冻结建议。
@@ -38,18 +38,19 @@ def normalize(text):
 
 
 def fixture_tool(case, name, args):
-    context = case["context"]
+    claim, context = case["claim"], case["context"]
+    if args != {"claim_id": claim["claim_id"]}:
+        raise ValueError("仿真工具仅允许查询当前用例单据。")
     if name == "check_oa_approval":
         approvals = [
             row["approval_type"] for row in context["oa_approvals"]
-            if row["applicant"] == args["applicant"]
-            and row["approval_date"] == args["date"] and row["status"] == "APPROVED"
+            if row["applicant"] == claim["applicant"]
+            and row["approval_date"] == claim["invoice_date"] and row["status"] == "APPROVED"
         ]
-        return oa_approval_summary(args["applicant"], args["date"], approvals)
+        return oa_approval_summary(claim["applicant"], claim["invoice_date"], approvals)
 
     return vendor_history_summary(
-        args["vendor_name"], args.get("current_claim_date", ""), context["invoice_history"],
-        args.get("current_amount", 0.0),
+        claim["vendor_name"], claim["invoice_date"], context["invoice_history"], claim["amount"],
     )
 
 

@@ -1,13 +1,12 @@
 import asyncio
+import os
 import re
-import sqlite3
 import traceback
-from contextlib import closing
 from pathlib import Path
 
 import streamlit as st
 
-from init_db import DB_PATH
+from audit_agent import call_workspace_tool, confirm_freeze, run_audit
 
 
 POLICY = Path(__file__).resolve().parent / "docs" / "travel_policy_2026.txt"
@@ -46,22 +45,57 @@ def policy_lookup():
         st.text(policy)
 
 
+def workspace_tool(name, **arguments):
+    return asyncio.run(call_workspace_tool(name, arguments))
+
+
+def supervisor_panel(auditors):
+    choices = {row["user_id"]: f"{row['display_name']}（{row['region']}）" for row in auditors}
+    with st.form("assign_claims"):
+        auditor_id = st.selectbox("分配给审计专员", choices, format_func=choices.get)
+        count = st.number_input("分配条数", min_value=1, max_value=100, value=1)
+        if st.form_submit_button("分配待审单据", disabled=not choices):
+            result = workspace_tool("assign_claims", auditor_id=auditor_id, count=count)
+            st.session_state["assignment_notice"] = f"已分配 {result['assigned']} 条单据。"
+            st.rerun()
+    if st.session_state.get("assignment_notice"):
+        st.success(st.session_state["assignment_notice"])
+    st.subheader("访问与操作日志")
+    region = st.selectbox("筛选归属区", ["全部", "北京", "广州"])
+    page = st.number_input("日志页码", min_value=1, value=1)
+    result = workspace_tool("list_audit_access_logs", region="" if region == "全部" else region,
+                            limit=50, offset=(page - 1) * 50)
+    st.dataframe(result["logs"], hide_index=True)
+
+
 def audit_tab():
     st.header("报销单 AI 自动审计")
+    if not os.environ.get("ERP_ACTOR_ID"):
+        st.info("请在服务端配置 ERP_ACTOR_ID 后重启，以加载对应的测试账号。")
+        return
     try:
-        with closing(sqlite3.connect(f"{DB_PATH.as_uri()}?mode=ro", uri=True)) as db:
-            db.row_factory = sqlite3.Row
-            claims = {row["claim_id"]: dict(row) for row in db.execute(
-                "SELECT * FROM sap_claims ORDER BY claim_id"
-            )}
-            logs = [dict(row) for row in db.execute(
-                "SELECT * FROM audit_logs ORDER BY log_id DESC"
-            )]
-    except sqlite3.Error:
-        st.error("无法读取 ERP 数据库。请检查数据库或运行 python init_db.py。")
+        workspace = workspace_tool("list_claims")
+        actor = workspace["actor"]
+        claims = {row["claim_id"]: row for row in workspace["claims"]}
+        st.caption(f"当前账号：{actor['display_name']}")
+        st.dataframe(list(claims.values()), hide_index=True)
+        if actor["role"] == "SUPERVISOR":
+            supervisor_panel(workspace["auditors"])
+            return
+    except Exception as error:
+        st.error(f"MCP 工作区加载失败（{type(error).__name__}）。请检查账号与数据库初始化。")
         return
 
-    st.dataframe(list(claims.values()), hide_index=True)
+    if actor["role"] == "FINANCE":
+        with st.form("finance_claim_detail"):
+            claim_id = st.selectbox("选择经办单据", list(claims))
+            if st.form_submit_button("查看详情", disabled=not claims):
+                try:
+                    st.json(workspace_tool("get_claim", claim_id=claim_id))
+                except Exception:
+                    st.error("单据不可访问。")
+        return
+
     state = st.session_state
     pending = state.get("audit_proposal")
     eligible = [claim_id for claim_id, claim in claims.items() if claim["status"] == "PENDING"]
@@ -83,10 +117,9 @@ def audit_tab():
         state.audit_trace = []
         state.pop("audit_notice", None)
         try:
-            from audit_agent import run_audit
-
             policy = POLICY.read_text(encoding="utf-8")
-            result = asyncio.run(run_audit(claims[claim_id], policy, trace))
+            claim = workspace_tool("get_claim", claim_id=claim_id)
+            result = asyncio.run(run_audit(claim, policy, trace))
             if "proposal" in result:
                 state.audit_proposal = result["proposal"]
                 st.rerun()
@@ -101,8 +134,6 @@ def audit_tab():
         current = claims.get(pending["claim_id"], {})
         if confirm.button("确认执行 SAP 冻结", disabled=current.get("status") != "PENDING"):
             try:
-                from audit_agent import confirm_freeze
-
                 outcome = asyncio.run(confirm_freeze(pending))
             except Exception as error:
                 st.error(f"冻结调用未确认成功（{type(error).__name__}）。请核对单据状态。")
@@ -120,11 +151,6 @@ def audit_tab():
 
     if state.get("audit_notice"):
         st.info(state.audit_notice)
-    st.subheader("审计日志")
-    if logs:
-        st.dataframe(logs, hide_index=True)
-    else:
-        st.caption("暂无审计日志。")
 
 
 st.set_page_config(page_title="车企智能费控与合规审计系统", layout="wide")
