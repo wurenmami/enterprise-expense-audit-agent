@@ -6,7 +6,11 @@ from html import escape
 from pathlib import Path
 
 import streamlit as st
-from dotenv import load_dotenv
+
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    load_dotenv = None
 
 from audit_agent import call_workspace_tool, confirm_freeze, run_audit
 from init_db import USERS
@@ -290,7 +294,8 @@ def auditor_workbench(actor_id, claims):
         st.info(state.audit_notice)
 
 
-load_dotenv(ROOT / ".env", override=False)
+if load_dotenv is not None:
+    load_dotenv(ROOT / ".env", override=False)
 fixed_actor = os.environ.get("ERP_ACTOR_ID")
 demo_enabled = not fixed_actor and os.environ.get("DEMO_MODE", "").strip().lower() in {"1", "true"}
 st.set_page_config(
