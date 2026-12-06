@@ -92,12 +92,15 @@ def parse_audit_json(raw_text, tool_calls_history):
 
 
 @asynccontextmanager
-async def erp_session(*, confirmed_proposal=None):
+async def erp_session(*, actor_id=None, confirmed_proposal=None):
     env = {
         key: os.environ[key]
-        for key in ("ERP_DB_PATH", "ERP_SENSITIVE_DATES", "ERP_ACTOR_ID")
+        for key in ("ERP_DB_PATH", "ERP_SENSITIVE_DATES")
         if key in os.environ
     }
+    effective_actor = os.environ.get("ERP_ACTOR_ID") or actor_id
+    if effective_actor:
+        env["ERP_ACTOR_ID"] = effective_actor
     if confirmed_proposal is not None:
         env["ERP_FREEZE_CONFIRMATION"] = json.dumps({
             "user_id": env.get("ERP_ACTOR_ID"),
@@ -123,8 +126,8 @@ async def call_tool(session, name, arguments):
     return output
 
 
-async def call_workspace_tool(name, arguments=None):
-    async with erp_session() as session:
+async def call_workspace_tool(name, arguments=None, *, actor_id=None):
+    async with erp_session(actor_id=actor_id) as session:
         result = await session.call_tool(name, arguments or {})
         if result.isError:
             message = "\n".join(item.text for item in result.content if item.type == "text")
@@ -211,7 +214,7 @@ def general_violations(claim):
     return violations
 
 
-async def run_audit(claim, policy, trace, *, reply_model=None, read_tool=None):
+async def run_audit(claim, policy, trace, *, actor_id=None, reply_model=None, read_tool=None):
     reply_model = reply_model or model_reply
     tool_calls_history = []
     messages = [
@@ -240,7 +243,7 @@ async def run_audit(claim, policy, trace, *, reply_model=None, read_tool=None):
             {"制度原文": policy, "本次报销单": claim}, ensure_ascii=False,
         )},
     ]
-    async with erp_session() as session:
+    async with erp_session(actor_id=actor_id) as session:
         tools = [
             {"type": "function", "function": {"name": tool.name,
              "description": tool.description or "", "parameters": tool.inputSchema}}
@@ -379,6 +382,6 @@ async def run_audit(claim, policy, trace, *, reply_model=None, read_tool=None):
     raise ValueError("已达到查证轮次上限，请转人工处理。")
 
 
-async def confirm_freeze(proposal):
-    async with erp_session(confirmed_proposal=proposal) as session:
+async def confirm_freeze(proposal, *, actor_id=None):
+    async with erp_session(actor_id=actor_id, confirmed_proposal=proposal) as session:
         return await call_tool(session, FREEZE, proposal)

@@ -16,6 +16,7 @@ RUN python -m pip install --no-cache-dir -r requirements.txt
 
 COPY app.py audit_agent.py init_db.py mcp_server.py run_eval.py eval_dataset.json ./
 COPY docs/travel_policy_2026.txt ./docs/travel_policy_2026.txt
+COPY .streamlit/config.toml ./.streamlit/config.toml
 
 USER erp
 EXPOSE 8501

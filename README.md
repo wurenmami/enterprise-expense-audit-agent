@@ -90,28 +90,36 @@ V5 仿真用例 16/16 双重校验通过，D 类反舞弊红线用例 4/4 生成
 
 ## 本地运行
 
-需要 Python 3.12。项目根目录的 `.env` 至少包含以下配置。请将示例值替换为可用的模型与凭据。
-
-```dotenv
-OPENAI_API_KEY=your_api_key
-OPENAI_MODEL=your_tool_capable_model
-OPENAI_BASE_URL=https://api.openai.com/v1
-ERP_ACTOR_ID=auditor-gz-01
-```
-
-`OPENAI_BASE_URL` 可省略，兼容接口填服务商提供的根地址。需要用独立裁判模型时设置 `EVAL_JUDGE_MODEL`，默认使用审计模型。模型服务会收到当前单据、公开制度和查证证据。
+需要 Python 3.12。首次运行时，把 [`.env.example`](.env.example) 复制为 `.env`，填写 `OPENAI_API_KEY` 和 `OPENAI_MODEL`。应用自动读取根目录的 `.env`，进程环境中已设置的变量优先。`OPENAI_BASE_URL` 可省略，使用兼容接口时填写服务商提供的 API 根地址。需要独立裁判模型时设置 `EVAL_JUDGE_MODEL`，默认使用审计模型。模型服务会收到当前单据、公开制度和查证证据。
 
 ```bash
 python3.12 -m venv .venv312
 source .venv312/bin/activate
 python -m pip install -r requirements.txt
 python init_db.py
-python -m dotenv --file .env run -- python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-打开 [http://127.0.0.1:8501](http://127.0.0.1:8501)，进入「报销单 AI 自动审计」。可先选 `EXP-20261203-112` 演示供应商累计超限与待审批冻结，再查看审计轨迹。Windows 可用 `.venv312\Scripts\python.exe` 直接执行相同的 Python 命令。若项目绝对路径含冒号且 Python 拒绝创建虚拟环境，把环境建在项目外的常规目录。
+### 模式 A（本地演示与学习）
 
-本地演示账号由服务端 `ERP_ACTOR_ID` 绑定。未配置时，审计页会提示设置账号。`finance-01` 可查看北京本人经办单据，`auditor-bj-01` 与 `auditor-gz-01` 审核本区获分配单据，`supervisor-01` 可跨区排单和查访问日志。同一服务实例的浏览器会话共享该演示身份。修改账号后，本地运行需重启 Streamlit；Docker 部署需重新创建容器以载入更新后的 `.env`。
+确保进程环境和 `.env` 都没有设置 `ERP_ACTOR_ID`，再运行：
+
+```bash
+DEMO_MODE=1 streamlit run app.py --server.address 127.0.0.1
+```
+
+也可在 `.env` 中设置 `DEMO_MODE=1` 或 `DEMO_MODE=true`，然后运行 `streamlit run app.py --server.address 127.0.0.1`。在「报销单 AI 自动审计」页签顶部，可用分段按钮切换四个测试账号。切换仅作用于当前浏览器会话，并清除上一账号的待确认冻结建议和查证轨迹。
+
+### 模式 B（严格身份锁定）
+
+```bash
+ERP_ACTOR_ID=auditor-gz-01 streamlit run app.py --server.address 127.0.0.1
+```
+
+也可在服务端环境或 `.env` 中设置 `ERP_ACTOR_ID`。配置后，服务进程锁定该账号，审计页隐藏账号切换入口，即使同时设置了 `DEMO_MODE`。`finance-01` 查看北京本人经办单据，`auditor-bj-01` 与 `auditor-gz-01` 审核本区获分配单据，`supervisor-01` 跨区排单和查访问日志。该模式提供单一服务端身份绑定，企业 SSO/IAM 仍属生产扩展。
+
+打开 [http://127.0.0.1:8501](http://127.0.0.1:8501)，进入「报销单 AI 自动审计」。可用广州审计专员查看 `EXP-20261203-112` 的累计超限和待审批冻结。两种模式均未配置时，审计页提示如何设置账号。修改启动配置后重启 Streamlit；Docker 部署需重新创建容器以载入更新后的 `.env`。
+
+Windows 可用 `.venv312\Scripts\python.exe` 执行 Python 命令，并在 `.env` 中设置启动模式。若项目绝对路径含冒号且 Python 拒绝创建虚拟环境，把虚拟环境建在项目外的常规目录。
 
 批量评测使用独立上下文，不写入 ERP 数据库。运行前可另存上一轮报告。存在未通过用例时脚本仍生成报告，并返回退出码 1。
 

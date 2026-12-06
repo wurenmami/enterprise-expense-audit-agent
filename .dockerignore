@@ -7,6 +7,9 @@
 !mcp_server.py
 !run_eval.py
 !eval_dataset.json
+!.streamlit/
+.streamlit/*
+!.streamlit/config.toml
 !docs/
 docs/*
 !docs/travel_policy_2026.txt
